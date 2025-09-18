@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Recherche de Synthèse - Chemical Synthesis AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-5 fw-bold text-primary">
+                    <i class="fas fa-flask me-2"></i>Recherche de Méthodes de Synthèse
+                </h1>
+                <p class="lead text-muted">
+                    Entrez une équation chimique pour trouver des méthodes de synthèse correspondantes
+                </p>
+            </div>
+
+            <!-- Search Form -->
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-search me-2"></i>Équation Chimique
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('synthesis_search') }}" method="POST">
+                        <div class="mb-4">
+                            <label for="equation" class="form-label fw-bold">
+                                <i class="fas fa-equals me-1"></i>Équation de Synthèse
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg" 
+                                   id="equation" 
+                                   name="equation" 
+                                   placeholder="Ex: R-Br + Mg → R-MgBr"
+                                   required>
+                            <div class="form-text">
+                                Utilisez → ou -> pour séparer les réactifs des produits
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-search me-2"></i>Rechercher des Méthodes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="card mt-4 border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-question-circle me-2"></i>Comment utiliser ?
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Format d'équation :</h6>
+                            <ul class="list-unstyled">
+                                <li><code>R-Br + Mg → R-MgBr</code></li>
+                                <li><code>R-MgBr + R'-CHO → R-CH(OH)-R'</code></li>
+                                <li><code>Ar-X + Ar'-B(OH)₂ → Ar-Ar'</code></li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Conseils :</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-1"></i>Utilisez des formules chimiques simples</li>
+                                <li><i class="fas fa-check text-success me-1"></i>Séparez les réactifs avec +</li>
+                                <li><i class="fas fa-check text-success me-1"></i>Utilisez → ou -> pour la flèche</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Examples -->
+            <div class="card mt-4 border-0">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>Exemples d'Équations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Réaction de Grignard</h6>
+                                    <code class="d-block">R-Br + Mg → R-MgBr</code>
+                                    <small class="text-muted">Formation d'organomagnésiens</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Couplage de Suzuki</h6>
+                                    <code class="d-block">Ar-X + Ar'-B(OH)₂ → Ar-Ar'</code>
+                                    <small class="text-muted">Couplage C-C catalysé par Pd</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Réduction d'aldéhyde</h6>
+                                    <code class="d-block">R-CHO + NaBH₄ → R-CH₂OH</code>
+                                    <small class="text-muted">Réduction d'aldéhydes en alcools</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Époxyde</h6>
+                                    <code class="d-block">R-CH=CH₂ + RCO₃H → R-CH-CH₂</code>
+                                    <small class="text-muted">Formation d'époxydes</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-fill examples on click
+document.querySelectorAll('.card code').forEach(code => {
+    code.style.cursor = 'pointer';
+    code.addEventListener('click', function() {
+        document.getElementById('equation').value = this.textContent.trim();
+    });
+});
+</script>
+{% endblock %}

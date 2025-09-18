@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Résultats de Recherche - Chemical Synthesis AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-primary">
+                        <i class="fas fa-atom me-2"></i>Composés Trouvés
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Recherche pour : <strong>"{{ query }}"</strong>
+                    </p>
+                </div>
+                <div>
+                    <a href="/compounds" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-1"></i>Nouvelle Recherche
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Count -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>{{ compounds|length }}</strong> composé(s) trouvé(s)
+            </div>
+        </div>
+    </div>
+
+    <!-- Compounds List -->
+    {% if compounds %}
+        <div class="row">
+            {% for compound in compounds %}
+            <div class="col-12 mb-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5 class="card-title text-primary">
+                                    <i class="fas fa-flask me-2"></i>{{ compound.name }}
+                                </h5>
+                                
+                                <div class="compound-meta mb-3">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <small class="text-muted">
+                                                <i class="fas fa-tag me-1"></i>
+                                                <strong>ID :</strong> 
+                                                {% if compound.source == 'PubChem' %}
+                                                    {{ compound.cid }}
+                                                {% else %}
+                                                    {{ compound.chembl_id }}
+                                                {% endif %}
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-muted">
+                                                <i class="fas fa-database me-1"></i>
+                                                <strong>Source :</strong> 
+                                                <span class="badge bg-{% if compound.source == 'PubChem' %}primary{% else %}success{% endif %}">
+                                                    {{ compound.source }}
+                                                </span>
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-1">
+                                        <div class="col-md-6">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calculator me-1"></i>
+                                                <strong>Formule :</strong> {{ compound.formula }}
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-muted">
+                                                <i class="fas fa-weight me-1"></i>
+                                                <strong>Masse :</strong> {{ compound.molecular_weight }} g/mol
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- SMILES -->
+                                <div class="smiles mb-3">
+                                    <h6 class="text-muted">Structure SMILES :</h6>
+                                    <code class="bg-light p-2 rounded d-block" style="font-size: 0.9em; word-break: break-all;">
+                                        {{ compound.smiles }}
+                                    </code>
+                                </div>
+
+                                <!-- Synonyms -->
+                                {% if compound.synonyms %}
+                                <div class="synonyms mb-3">
+                                    <h6 class="text-muted">Synonymes :</h6>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% for synonym in compound.synonyms %}
+                                        <span class="badge bg-secondary">{{ synonym }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="d-flex flex-column h-100">
+                                    <div class="mt-auto">
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-outline-primary" 
+                                                    onclick="copyToClipboard('{{ compound.smiles }}')">
+                                                <i class="fas fa-copy me-2"></i>Copier SMILES
+                                            </button>
+                                            <button class="btn btn-outline-secondary" 
+                                                    onclick="copyToClipboard('{{ compound.name }}')">
+                                                <i class="fas fa-copy me-2"></i>Copier Nom
+                                            </button>
+                                            {% if compound.source == 'PubChem' %}
+                                            <a href="https://pubchem.ncbi.nlm.nih.gov/compound/{{ compound.cid }}" 
+                                               target="_blank" 
+                                               class="btn btn-primary">
+                                                <i class="fas fa-external-link-alt me-2"></i>Voir sur PubChem
+                                            </a>
+                                            {% else %}
+                                            <a href="https://www.ebi.ac.uk/chembl/compound_report_card/{{ compound.chembl_id }}" 
+                                               target="_blank" 
+                                               class="btn btn-success">
+                                                <i class="fas fa-external-link-alt me-2"></i>Voir sur ChEMBL
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 bg-light">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">Aucun composé trouvé</h4>
+                        <p class="text-muted">
+                            Aucun composé correspondant à votre recherche n'a été trouvé dans les bases de données.
+                        </p>
+                        <div class="mt-4">
+                            <a href="/compounds" class="btn btn-primary me-2">
+                                <i class="fas fa-search me-1"></i>Nouvelle Recherche
+                            </a>
+                            <a href="/" class="btn btn-outline-primary">
+                                <i class="fas fa-home me-1"></i>Accueil
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        // Show success message
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check me-2"></i>Copié !';
+        button.classList.remove('btn-outline-primary', 'btn-outline-secondary');
+        button.classList.add('btn-success');
+        
+        setTimeout(() => {
+            button.innerHTML = originalText;
+            button.classList.remove('btn-success');
+            button.classList.add('btn-outline-primary', 'btn-outline-secondary');
+        }, 2000);
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Résultats de Synthèse - Chemical Synthesis AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-primary">
+                        <i class="fas fa-flask me-2"></i>Méthodes de Synthèse Trouvées
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Pour l'équation : <strong>"{{ equation }}"</strong>
+                    </p>
+                </div>
+                <div>
+                    <a href="{{ url_for('synthesis_search') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-1"></i>Nouvelle Recherche
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parsed Equation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-equals me-2"></i>Équation Analysée
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Réactifs :</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for reactant in parsed_equation.reactants %}
+                                <span class="badge bg-light text-dark fs-6">{{ reactant }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Produits :</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for product in parsed_equation.products %}
+                                <span class="badge bg-light text-dark fs-6">{{ product }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Count -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-{{ 'success' if methods else 'warning' }}">
+                <i class="fas fa-{{ 'check-circle' if methods else 'exclamation-triangle' }} me-2"></i>
+                {% if methods %}
+                    <strong>{{ methods|length }}</strong> méthode(s) de synthèse similaire(s) trouvée(s)
+                {% else %}
+                    Aucune méthode de synthèse similaire trouvée dans la base de données
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Methods List -->
+    {% if methods %}
+        {% for method in methods %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-success text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                <i class="fas fa-flask me-2"></i>Méthode #{{ loop.index }}
+                            </h5>
+                            {% if method.yield_percentage %}
+                            <span class="badge bg-light text-dark fs-6">
+                                {{ method.yield_percentage }}% de rendement
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Reaction Equation -->
+                        {% if method.reaction_equation %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-equals me-1"></i>Équation de Réaction
+                            </h6>
+                            <div class="bg-light p-3 rounded">
+                                <code class="fs-5">{{ method.reaction_equation }}</code>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Target Compound -->
+                        {% if method.target_compound %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-bullseye me-1"></i>Composé Cible
+                            </h6>
+                            <p class="mb-0">{{ method.target_compound }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- Reagents -->
+                        {% if method.reagents %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-vial me-1"></i>Réactifs
+                            </h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for reagent in method.reagents %}
+                                <span class="badge bg-secondary">{{ reagent }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Conditions -->
+                        {% if method.conditions %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-thermometer-half me-1"></i>Conditions de Réaction
+                            </h6>
+                            <div class="row">
+                                {% for condition, value in method.conditions.items() %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fw-bold">{{ condition|title }}:</span>
+                                        <span>{{ value }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Protocol -->
+                        {% if method.protocol_text %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-list-ol me-1"></i>Protocole Expérimental
+                            </h6>
+                            <div class="bg-light p-3 rounded">
+                                <p class="mb-0">{{ method.protocol_text }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Source Paper -->
+                        {% if method.paper %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-book me-1"></i>Source
+                            </h6>
+                            <div class="card border-0 bg-light">
+                                <div class="card-body py-2">
+                                    <h6 class="card-title mb-1">{{ method.paper.title }}</h6>
+                                    <p class="card-text mb-1">
+                                        <small class="text-muted">
+                                            <i class="fas fa-users me-1"></i>
+                                            {{ method.paper.authors[:2]|join(', ') }}
+                                            {% if method.paper.authors|length > 2 %} et {{ method.paper.authors|length - 2 }} autres{% endif %}
+                                        </small>
+                                    </p>
+                                    <p class="card-text mb-0">
+                                        <small class="text-muted">
+                                            <i class="fas fa-calendar me-1"></i>{{ method.paper.year or 'N/A' }} • 
+                                            <i class="fas fa-book me-1"></i>{{ method.paper.journal }}
+                                        </small>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Actions -->
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary" onclick="copyToClipboard('{{ method.reaction_equation }}')">
+                                <i class="fas fa-copy me-1"></i>Copier l'équation
+                            </button>
+                            <button class="btn btn-outline-success" onclick="showProtocol('{{ method.id }}')">
+                                <i class="fas fa-eye me-1"></i>Voir le protocole
+                            </button>
+                            {% if method.paper.pdf_url %}
+                            <a href="{{ method.paper.pdf_url }}" target="_blank" class="btn btn-outline-secondary">
+                                <i class="fas fa-file-pdf me-1"></i>Voir le PDF
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 bg-light">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">Aucune méthode similaire trouvée</h4>
+                        <p class="text-muted">
+                            Aucune méthode de synthèse correspondant à votre équation n'a été trouvée dans notre base de données.
+                        </p>
+                        <div class="mt-4">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary me-2">
+                                <i class="fas fa-search me-1"></i>Rechercher dans la littérature
+                            </a>
+                            <a href="{{ url_for('synthesis_search') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-flask me-1"></i>Essayer une autre équation
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Protocol Modal -->
+<div class="modal fade" id="protocolModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-list-ol me-2"></i>Protocole Expérimental
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="protocolContent">
+                    <!-- Protocol content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        // Show success message
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check me-1"></i>Copié !';
+        button.classList.remove('btn-outline-primary');
+        button.classList.add('btn-success');
+        
+        setTimeout(() => {
+            button.innerHTML = originalText;
+            button.classList.remove('btn-success');
+            button.classList.add('btn-outline-primary');
+        }, 2000);
+    });
+}
+
+function showProtocol(methodId) {
+    // This would typically fetch the full protocol from the server
+    // For now, we'll show a placeholder
+    document.getElementById('protocolContent').innerHTML = `
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            Protocole détaillé pour la méthode #${methodId}
+        </div>
+        <p>Le protocole complet sera affiché ici. Cette fonctionnalité nécessite une implémentation côté serveur pour récupérer les détails complets.</p>
+    `;
+    
+    var protocolModal = new bootstrap.Modal(document.getElementById('protocolModal'));
+    protocolModal.show();
+}
+
+// Add copy functionality to reaction equations
+document.querySelectorAll('code').forEach(code => {
+    code.style.cursor = 'pointer';
+    code.title = 'Cliquer pour copier';
+    
+    code.addEventListener('click', function() {
+        navigator.clipboard.writeText(this.textContent).then(() => {
+            const originalText = this.textContent;
+            this.textContent = 'Copié !';
+            this.classList.add('text-success');
+            
+            setTimeout(() => {
+                this.textContent = originalText;
+                this.classList.remove('text-success');
+            }, 2000);
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Résultats de Recherche - Chemical Synthesis AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-primary">
+                        <i class="fas fa-search me-2"></i>Résultats de Recherche
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Recherche pour : <strong>"{{ query }}"</strong>
+                    </p>
+                </div>
+                <div>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-1"></i>Nouvelle Recherche
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Count -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>{{ papers|length }}</strong> article(s) trouvé(s)
+            </div>
+        </div>
+    </div>
+
+    <!-- Papers List -->
+    {% if papers %}
+        <div class="row">
+            {% for paper in papers %}
+            <div class="col-12 mb-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5 class="card-title text-primary">
+                                    <i class="fas fa-file-alt me-2"></i>{{ paper.title }}
+                                </h5>
+                                
+                                <div class="paper-meta mb-3">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <small class="text-muted">
+                                                <i class="fas fa-users me-1"></i>
+                                                <strong>Auteurs :</strong> {{ paper.authors[:3]|join(', ') }}
+                                                {% if paper.authors|length > 3 %} et {{ paper.authors|length - 3 }} autres{% endif %}
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar me-1"></i>
+                                                <strong>Année :</strong> {{ paper.year or 'N/A' }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-1">
+                                        <div class="col-md-6">
+                                            <small class="text-muted">
+                                                <i class="fas fa-book me-1"></i>
+                                                <strong>Journal :</strong> {{ paper.journal }}
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-muted">
+                                                <i class="fas fa-database me-1"></i>
+                                                <strong>Source :</strong> 
+                                                <span class="badge bg-{{ 'success' if paper.source == 'pubmed' else 'info' }}">
+                                                    {{ paper.source|upper }}
+                                                </span>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% if paper.abstract %}
+                                <div class="abstract mb-3">
+                                    <h6 class="text-muted">Résumé :</h6>
+                                    <p class="card-text">
+                                        {{ paper.abstract[:300] }}{% if paper.abstract|length > 300 %}...{% endif %}
+                                    </p>
+                                </div>
+                                {% endif %}
+
+                                {% if paper.doi %}
+                                <div class="doi mb-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-link me-1"></i>
+                                        <strong>DOI :</strong> 
+                                        <a href="https://doi.org/{{ paper.doi }}" target="_blank" class="text-decoration-none">
+                                            {{ paper.doi }}
+                                        </a>
+                                    </small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <div class="d-flex flex-column h-100">
+                                    <div class="mt-auto">
+                                        {% if paper.pdf_url %}
+                                        <div class="d-grid gap-2">
+                                            <a href="{{ url_for('analyze_paper', paper_id=paper.id) }}" 
+                                               class="btn btn-primary">
+                                                <i class="fas fa-robot me-2"></i>Analyser avec IA
+                                            </a>
+                                            <a href="{{ paper.pdf_url }}" 
+                                               target="_blank" 
+                                               class="btn btn-outline-secondary">
+                                                <i class="fas fa-file-pdf me-2"></i>Voir PDF
+                                            </a>
+                                        </div>
+                                        {% else %}
+                                        <div class="alert alert-warning">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>
+                                            PDF non disponible
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 bg-light">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                        <h4 class="text-muted">Aucun résultat trouvé</h4>
+                        <p class="text-muted">
+                            Essayez avec des termes de recherche différents ou plus généraux.
+                        </p>
+                        <a href="{{ url_for('index') }}" class="btn btn-primary">
+                            <i class="fas fa-arrow-left me-1"></i>Nouvelle Recherche
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Add loading state to analysis buttons
+document.querySelectorAll('a[href*="analyze_paper"]').forEach(link => {
+    link.addEventListener('click', function() {
+        const originalText = this.innerHTML;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Analyse en cours...';
+        this.classList.add('disabled');
+    });
+});
+</script>
+{% endblock %}

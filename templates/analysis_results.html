@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Analyse IA - Chemical Synthesis AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold text-primary">
+                        <i class="fas fa-robot me-2"></i>Analyse IA des Méthodes de Synthèse
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Analyse du papier : <strong>"{{ paper.title[:80] }}{% if paper.title|length > 80 %}...{% endif %}"</strong>
+                    </p>
+                </div>
+                <div>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-1"></i>Retour
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Paper Info -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-file-alt me-2"></i>Informations du Papier
+                    </h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Auteurs :</strong> {{ paper.authors[:3]|join(', ') }}</p>
+                            <p class="mb-1"><strong>Journal :</strong> {{ paper.journal }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>Année :</strong> {{ paper.year or 'N/A' }}</p>
+                            <p class="mb-1"><strong>DOI :</strong> 
+                                {% if paper.doi %}
+                                    <a href="https://doi.org/{{ paper.doi }}" target="_blank">{{ paper.doi }}</a>
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Results -->
+    {% if analysis.synthesis_methods %}
+        <div class="row">
+            <div class="col-12">
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>{{ analysis.synthesis_methods|length }}</strong> méthode(s) de synthèse extraite(s) avec succès !
+                </div>
+            </div>
+        </div>
+
+        {% for method in analysis.synthesis_methods %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-flask me-2"></i>Méthode de Synthèse #{{ loop.index }}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Reaction Equation -->
+                        {% if method.reaction_equation %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-equals me-1"></i>Équation de Réaction
+                            </h6>
+                            <div class="bg-light p-3 rounded">
+                                <code class="fs-5">{{ method.reaction_equation }}</code>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Target Compound -->
+                        {% if method.target_compound %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-bullseye me-1"></i>Composé Cible
+                            </h6>
+                            <p class="mb-0">{{ method.target_compound }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- Reagents -->
+                        {% if method.reagents %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-vial me-1"></i>Réactifs
+                            </h6>
+                            <div class="row">
+                                {% for reagent in method.reagents %}
+                                <div class="col-md-4 mb-2">
+                                    <span class="badge bg-secondary me-1">{{ reagent }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Conditions -->
+                        {% if method.conditions %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-thermometer-half me-1"></i>Conditions de Réaction
+                            </h6>
+                            <div class="row">
+                                {% for condition, value in method.conditions.items() %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fw-bold">{{ condition|title }}:</span>
+                                        <span>{{ value }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Yield -->
+                        {% if method.yield_percentage %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-chart-pie me-1"></i>Rendement
+                            </h6>
+                            <div class="progress mb-2" style="height: 25px;">
+                                <div class="progress-bar bg-success" 
+                                     role="progressbar" 
+                                     style="width: {{ method.yield_percentage }}%"
+                                     aria-valuenow="{{ method.yield_percentage }}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                    {{ method.yield_percentage }}%
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Protocol -->
+                        {% if method.protocol_text %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-list-ol me-1"></i>Protocole Expérimental
+                            </h6>
+                            <div class="bg-light p-3 rounded">
+                                <p class="mb-0">{{ method.protocol_text }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- References -->
+                        {% if method.references %}
+                        <div class="mb-4">
+                            <h6 class="text-primary">
+                                <i class="fas fa-book me-1"></i>Références
+                            </h6>
+                            <ul class="list-unstyled">
+                                {% for ref in method.references %}
+                                <li class="mb-1">
+                                    <i class="fas fa-arrow-right me-2 text-muted"></i>{{ ref }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 bg-light">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                        <h4 class="text-muted">Aucune méthode de synthèse trouvée</h4>
+                        <p class="text-muted">
+                            L'IA n'a pas pu extraire de méthodes de synthèse de ce document.
+                            Cela peut être dû à :
+                        </p>
+                        <ul class="list-unstyled text-muted">
+                            <li>• Le document ne contient pas de protocoles de synthèse</li>
+                            <li>• Le format du PDF n'est pas compatible</li>
+                            <li>• Les informations sont dans des tableaux ou figures</li>
+                        </ul>
+                        <a href="{{ url_for('index') }}" class="btn btn-primary mt-3">
+                            <i class="fas fa-arrow-left me-1"></i>Essayer un autre document
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Add copy functionality to reaction equations
+document.querySelectorAll('code').forEach(code => {
+    code.style.cursor = 'pointer';
+    code.title = 'Cliquer pour copier';
+    
+    code.addEventListener('click', function() {
+        navigator.clipboard.writeText(this.textContent).then(() => {
+            // Show temporary success message
+            const originalText = this.textContent;
+            this.textContent = 'Copié !';
+            this.classList.add('text-success');
+            
+            setTimeout(() => {
+                this.textContent = originalText;
+                this.classList.remove('text-success');
+            }, 2000);
+        });
+    });
+});
+</script>
+{% endblock %}
